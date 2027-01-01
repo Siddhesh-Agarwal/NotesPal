@@ -1,27 +1,32 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { LogInIcon, MoveLeft } from "lucide-react";
+import { LogInIcon } from "lucide-react";
+import { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
-import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  AuthLoading,
+  AuthShell,
+  authButtonFullClass,
+  authCardClass,
+  authErrorClass,
+  authInputClass,
+  authLabelClass,
+  authLinkClass,
+  authMutedClass,
+} from "@/components/auth-shell";
 import {
   Form,
   FormControl,
   FormField,
   FormItem,
   FormLabel,
+  FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Spinner } from "@/components/ui/spinner";
 import { authClient } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 import { signInSchema } from "@/schema";
 
 export const Route = createFileRoute("/auth/sign-in")({
@@ -40,6 +45,12 @@ function RouteComponent() {
   });
   const { data: session, isPending } = authClient.useSession();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isPending && session) {
+      navigate({ to: "/notes" });
+    }
+  }, [isPending, session, navigate]);
 
   async function onSubmit(values: FormSchema) {
     await authClient.signIn.email(
@@ -62,98 +73,90 @@ function RouteComponent() {
   }
 
   if (isPending) {
-    return (
-      <div className="bg-background h-screen grid place-items-center">
-        <div className="text-center">
-          <Spinner />
-          <span>Loading...</span>
-        </div>
-      </div>
-    );
+    return <AuthLoading />;
   }
 
   if (session) {
-    navigate({ to: "/notes" });
+    return null;
   }
 
   return (
-    <div className="bg-background h-screen grid place-items-center">
-      <div className="max-w-xl w-full p-4">
-        <Link to="/" className="flex gap-2 mb-2 hover:underline">
-          <MoveLeft />
-          Back
-        </Link>
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle className="text-2xl">Sign In</CardTitle>
-            <CardDescription className="text-lg">
-              Enter your email and password to sign in.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(onSubmit)}
-                className="space-y-4"
-              >
-                <FormField
-                  control={form.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="email"
-                          placeholder="janedoe@example.com"
-                          className="border-border"
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="password"
-                          className="border-border"
-                        />
-                      </FormControl>
-                    </FormItem>
-                  )}
-                />
-                <div className="flex flex-col w-full space-y-2">
-                  <Button
-                    type="submit"
-                    disabled={
-                      form.formState.isSubmitting || !form.formState.isValid
-                    }
-                  >
-                    <LogInIcon />
-                    Sign In
-                  </Button>
-                  <p className="text-muted-foreground text-center">
-                    Don't have an account?{" "}
-                    <Link
-                      to="/auth/sign-up"
-                      className="font-semibold hover:underline"
-                    >
-                      Sign Up
-                    </Link>
-                  </p>
-                </div>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+    <AuthShell
+      sticky="welcome back."
+      noteTitle="today's notes"
+      noteLines={["weekend list", "sunday plan", "ideas to keep"]}
+    >
+      <div className={authCardClass}>
+        <header>
+          <h1 className="font-serif text-3xl font-bold md:text-4xl">
+            Welcome back.
+          </h1>
+          <p className={cn("mt-2 text-base leading-relaxed", authMutedClass)}>
+            Sign in to open your notes.
+          </p>
+        </header>
+
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="mt-6 space-y-5"
+          >
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className={authLabelClass}>Email</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      type="email"
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      className={authInputClass}
+                    />
+                  </FormControl>
+                  <FormMessage className={authErrorClass} />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className={authLabelClass}>Password</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      type="password"
+                      autoComplete="current-password"
+                      className={authInputClass}
+                    />
+                  </FormControl>
+                  <FormMessage className={authErrorClass} />
+                </FormItem>
+              )}
+            />
+
+            <button
+              type="submit"
+              disabled={form.formState.isSubmitting || !form.formState.isValid}
+              className={authButtonFullClass}
+            >
+              {form.formState.isSubmitting ? "Signing in..." : "Sign in"}
+              <LogInIcon aria-hidden="true" className="size-4" />
+            </button>
+
+            <p className={cn("text-center text-sm", authMutedClass)}>
+              New to NotesPal?{" "}
+              <Link to="/auth/sign-up" className={authLinkClass}>
+                Sign up
+              </Link>
+            </p>
+          </form>
+        </Form>
       </div>
-    </div>
+    </AuthShell>
   );
 }

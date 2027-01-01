@@ -1,29 +1,33 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { LogInIcon, MoveLeft } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
-import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  AuthShell,
+  authButtonFullClass,
+  authCardClass,
+  authCheckboxClass,
+  authErrorClass,
+  authInputClass,
+  authLabelClass,
+  authLinkClass,
+  authMutedClass,
+} from "@/components/auth-shell";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { metadata } from "@/data";
 import { authClient } from "@/lib/auth-client";
+import { cn } from "@/lib/utils";
 import { signupFormSchema } from "@/schema";
 
 export const Route = createFileRoute("/auth/sign-up")({
@@ -55,7 +59,7 @@ function RouteComponent() {
       },
       {
         onSuccess: () => {
-          toast.success("Signed up — your 30-day free trial has started");
+          toast.success("Signed up. Your 30-day free trial has started.");
           navigate({ to: "/notes" });
         },
         onError: (ctx) => {
@@ -68,169 +72,183 @@ function RouteComponent() {
   }
 
   return (
-    <div className="bg-background h-screen grid place-items-center">
-      <div className="max-w-xl w-full p-4">
-        <Link to="/" className="flex gap-2 mb-2 hover:underline">
-          <MoveLeft />
-          Back
-        </Link>
-        <Card className="w-full border-border shadow-lg">
-          <CardHeader>
-            <CardTitle className="text-2xl">Sign Up</CardTitle>
-            <CardDescription className="text-lg">
-              Register for your {metadata.title} account
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Form {...signupForm}>
-              <form
-                onSubmit={signupForm.handleSubmit(onSubmitSignUpForm)}
-                className="space-y-4"
-              >
-                <div className="flex flex-col md:flex-row space-y-4 md:space-y-0 space-x-0 md:space-x-4">
-                  <FormField
-                    control={signupForm.control}
-                    name="firstName"
-                    render={({ field }) => (
-                      <FormItem className="flex-1">
-                        <FormLabel>First Name</FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            placeholder="Jane"
-                            className="border-border"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={signupForm.control}
-                    name="lastName"
-                    render={({ field }) => (
-                      <FormItem className="flex-1">
-                        <FormLabel>Last Name</FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            placeholder="Doe"
-                            className="border-border"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-                <FormField
-                  control={signupForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="email"
-                          placeholder="janedoe@example.com"
-                          className="border-border"
-                          autoComplete="email"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={signupForm.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="password"
-                          className="border-border"
-                          autoComplete="new-password"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={signupForm.control}
-                  name="confirmPassword"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Confirm Password</FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          type="password"
-                          className="border-border"
-                          autoComplete="new-password"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={signupForm.control}
-                  name="termsAccepted"
-                  render={({ field }) => (
-                    <FormItem className="flex">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                          className="border-border"
-                        />
-                      </FormControl>
-                      <FormLabel>
-                        Accept the
-                        <Link
-                          to="/terms-and-conditions"
-                          target="_blank"
-                          className="font-semibold hover:underline"
-                        >
-                          Terms and Conditions
-                        </Link>
-                      </FormLabel>
-                    </FormItem>
-                  )}
-                />
+    <AuthShell
+      sticky="fresh page."
+      noteTitle="first note ideas"
+      noteLines={["start anywhere", "lock it if you like", "find it anywhere"]}
+    >
+      <div className={authCardClass}>
+        <header>
+          <h1 className="font-serif text-3xl font-bold md:text-4xl">
+            Create your account.
+          </h1>
+          <p className={cn("mt-2 text-base leading-relaxed", authMutedClass)}>
+            Start with 30 days free. No card needed.
+          </p>
+        </header>
 
-                <div className="flex flex-col w-full space-y-2">
-                  <Button
-                    type="submit"
-                    disabled={
-                      signupForm.formState.isSubmitting ||
-                      !signupForm.formState.isValid
-                    }
-                    className="w-full"
-                  >
-                    <LogInIcon />
-                    Sign Up
-                  </Button>
-                  <p className="text-muted-foreground text-center">
-                    Already have an account?{" "}
-                    <Link
-                      to="/auth/sign-in"
-                      className="font-semibold hover:underline"
+        <Form {...signupForm}>
+          <form
+            onSubmit={signupForm.handleSubmit(onSubmitSignUpForm)}
+            className="mt-6 space-y-5"
+          >
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <FormField
+                control={signupForm.control}
+                name="firstName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className={authLabelClass}>First name</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder="Maya"
+                        autoComplete="given-name"
+                        className={authInputClass}
+                      />
+                    </FormControl>
+                    <FormMessage className={authErrorClass} />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={signupForm.control}
+                name="lastName"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className={authLabelClass}>Last name</FormLabel>
+                    <FormControl>
+                      <Input
+                        {...field}
+                        placeholder="Kulkarni"
+                        autoComplete="family-name"
+                        className={authInputClass}
+                      />
+                    </FormControl>
+                    <FormMessage className={authErrorClass} />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <FormField
+              control={signupForm.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className={authLabelClass}>Email</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      type="email"
+                      placeholder="you@example.com"
+                      autoComplete="email"
+                      className={authInputClass}
+                    />
+                  </FormControl>
+                  <FormMessage className={authErrorClass} />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={signupForm.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className={authLabelClass}>Password</FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      type="password"
+                      autoComplete="new-password"
+                      className={authInputClass}
+                    />
+                  </FormControl>
+                  <FormDescription className={cn("text-xs", authMutedClass)}>
+                    At least 8 characters.
+                  </FormDescription>
+                  <FormMessage className={authErrorClass} />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={signupForm.control}
+              name="confirmPassword"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className={authLabelClass}>
+                    Confirm password
+                  </FormLabel>
+                  <FormControl>
+                    <Input
+                      {...field}
+                      type="password"
+                      autoComplete="new-password"
+                      className={authInputClass}
+                    />
+                  </FormControl>
+                  <FormMessage className={authErrorClass} />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={signupForm.control}
+              name="termsAccepted"
+              render={({ field }) => (
+                <FormItem>
+                  <div className="flex items-start gap-3">
+                    <FormControl>
+                      <Checkbox
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                        className={cn("mt-0.5", authCheckboxClass)}
+                      />
+                    </FormControl>
+                    <FormLabel
+                      className={cn("font-normal leading-snug", authMutedClass)}
                     >
-                      Sign In
-                    </Link>
-                  </p>
-                </div>
-              </form>
-            </Form>
-          </CardContent>
-        </Card>
+                      I agree to the{" "}
+                      <Link
+                        to="/terms-and-conditions"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={authLinkClass}
+                      >
+                        Terms &amp; Conditions
+                      </Link>
+                    </FormLabel>
+                  </div>
+                  <FormMessage className={authErrorClass} />
+                </FormItem>
+              )}
+            />
+
+            <button
+              type="submit"
+              disabled={
+                signupForm.formState.isSubmitting ||
+                !signupForm.formState.isValid
+              }
+              className={authButtonFullClass}
+            >
+              {signupForm.formState.isSubmitting
+                ? "Creating account..."
+                : "Create account"}
+              <UserPlus aria-hidden="true" className="size-4" />
+            </button>
+
+            <p className={cn("text-center text-sm", authMutedClass)}>
+              Already have an account?{" "}
+              <Link to="/auth/sign-in" className={authLinkClass}>
+                Sign in
+              </Link>
+            </p>
+          </form>
+        </Form>
       </div>
-    </div>
+    </AuthShell>
   );
 }
