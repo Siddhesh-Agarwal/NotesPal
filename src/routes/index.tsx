@@ -26,11 +26,6 @@ const primaryCta = cn(
   buttonTone,
 );
 
-const secondaryCta = cn(
-  buttonVariants({ variant: "outline", size: "lg" }),
-  "h-11 rounded-xl border-2 border-[#2f2a22] bg-transparent px-5 text-[#2f2a22] shadow-none hover:bg-[#2f2a22] hover:text-[#fff8e7] dark:border-[#d9c8a6] dark:bg-transparent dark:text-[#f6ecd6] dark:hover:bg-[#f6ecd6] dark:hover:text-[#231f18]",
-);
-
 const mutedText = "text-[#665946] dark:text-[#c9baa0]";
 
 function enter(reduce: boolean | null, delay = 0) {
@@ -91,12 +86,6 @@ function LandingPage() {
             >
               Pricing
             </a>
-            <Link
-              to="/explore"
-              className="text-[#5e5240] transition-colors hover:text-[#2f2a22] dark:text-[#c9baa0] dark:hover:text-[#f6ecd6]"
-            >
-              Explore
-            </Link>
           </nav>
 
           <div className="flex items-center gap-3">
@@ -160,9 +149,6 @@ function LandingPage() {
                 <Link to={ctaTo} className={primaryCta}>
                   {ctaLabel}
                   <ArrowRight aria-hidden="true" className="size-4" />
-                </Link>
-                <Link to="/explore" className={secondaryCta}>
-                  Explore
                 </Link>
               </motion.div>
             </div>
@@ -393,12 +379,6 @@ function LandingPage() {
             >
               Pricing
             </a>
-            <Link
-              to="/explore"
-              className="hover:text-[#2f2a22] dark:hover:text-[#f6ecd6]"
-            >
-              Explore
-            </Link>
             <Link
               to="/terms-and-conditions"
               className="hover:text-[#2f2a22] dark:hover:text-[#f6ecd6]"
