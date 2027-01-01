@@ -31,6 +31,7 @@ export const getUserStatement = db
     lastName: userTable.lastName,
     email: userTable.email,
     customerId: userTable.customerId,
+    salt: userTable.salt,
     subscribedTill: userTable.subscribedTill,
     createdAt: userTable.createdAt,
   })

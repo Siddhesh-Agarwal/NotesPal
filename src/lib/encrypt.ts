@@ -14,7 +14,7 @@ export async function deriveMasterKey({
   salt,
 }: {
   password: string;
-  salt: Uint8Array;
+  salt: Uint8Array<ArrayBuffer>;
 }): Promise<CryptoKey> {
   const passwordKey = await crypto.subtle.importKey(
     "raw",
@@ -138,8 +138,10 @@ export function generateSalt(): Uint8Array {
 }
 
 // Utility functions for Base64 conversion
-function arrayBufferToBase64(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer);
+function arrayBufferToBase64(
+  buffer: ArrayBuffer | Uint8Array<ArrayBufferLike>,
+): string {
+  const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
   let binary = "";
   for (let i = 0; i < bytes.byteLength; i++) {
     binary += String.fromCharCode(bytes[i]);
@@ -147,7 +149,7 @@ function arrayBufferToBase64(buffer: ArrayBuffer): string {
   return btoa(binary);
 }
 
-function base64ToArrayBuffer(base64: string): Uint8Array {
+function base64ToArrayBuffer(base64: string): Uint8Array<ArrayBuffer> {
   const binaryString = atob(base64);
   const bytes = new Uint8Array(binaryString.length);
   for (let i = 0; i < binaryString.length; i++) {

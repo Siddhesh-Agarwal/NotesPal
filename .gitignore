@@ -18,3 +18,8 @@ drizzle
 .claude
 CLAUDE.md
 GEMINI.md
+
+.dev.vars*
+!.dev.vars.example
+!.env.example
+.cloudflare/

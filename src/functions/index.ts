@@ -99,7 +99,7 @@ export const createNoteFn = createServerFn({ method: "POST" })
 
 export const getNoteFn = createServerFn({ method: "GET" })
   .middleware([authMiddleware, subscriptionMiddleware])
-  .inputValidator(z.object({ noteId: z.string() }))
+  .validator(z.object({ noteId: z.string() }))
   .handler(async ({ data: { noteId }, context }) => {
     const userId = context.user.id;
     const result = await getUserNoteStatement.get({ userId, noteId });
@@ -111,7 +111,7 @@ export const getNoteFn = createServerFn({ method: "GET" })
 
 export const updateNoteFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware, subscriptionMiddleware])
-  .inputValidator(
+  .validator(
     z.object({
       noteId: z.string(),
       note: noteSchema.extend({
@@ -140,7 +140,7 @@ export const updateNoteFn = createServerFn({ method: "POST" })
 
 export const deleteNoteFn = createServerFn({ method: "POST" })
   .middleware([authMiddleware])
-  .inputValidator(z.object({ noteId: z.string() }))
+  .validator(z.object({ noteId: z.string() }))
   .handler(async ({ data: { noteId }, context }) => {
     const userId = context.user.id;
     const deletedNote = await deleteNoteStatement.get({ userId, noteId });
@@ -176,7 +176,7 @@ export const getUserFn = createServerFn({ method: "GET" })
 
 export const getCustomerPortalFn = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
-  .inputValidator(
+  .validator(
     z.object({
       customerId: z.string(),
     }),
@@ -193,7 +193,7 @@ export const getCustomerPortalFn = createServerFn({ method: "GET" })
 
 export const getCheckoutSessionFn = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
-  .inputValidator(
+  .validator(
     z.object({
       customerId: z.string(),
     }),

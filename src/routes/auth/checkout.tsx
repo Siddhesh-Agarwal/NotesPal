@@ -32,7 +32,7 @@ function RouteComponent() {
         if (!val) {
           throw new Error("Failed to get user");
         }
-        store.setState(val);
+        store.setState(() => val);
         return val;
       }),
     enabled: !!user?.id,

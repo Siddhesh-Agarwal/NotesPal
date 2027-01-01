@@ -13,17 +13,23 @@ export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "sqlite",
     schema,
-    onSignUp: async (user) => {
-      const salt = generateSalt();
-      const base64Salt = btoa(String.fromCharCode(...salt));
-      await db
-        .update(schema.user)
-        .set({ salt: base64Salt })
-        .where(eq(schema.user.id, user.id));
-    },
   }),
   emailAndPassword: {
     enabled: true,
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user) => {
+          const salt = generateSalt();
+          const base64Salt = btoa(String.fromCharCode(...salt));
+          await db
+            .update(schema.user)
+            .set({ salt: base64Salt })
+            .where(eq(schema.user.id, user.id));
+        },
+      },
+    },
   },
   plugins: [
     tanstackStartCookies(),

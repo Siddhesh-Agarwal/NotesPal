@@ -80,7 +80,7 @@ function RouteComponent() {
         if (!val) {
           toast.error("Failed to get user");
         }
-        store.setState(val);
+        store.setState(() => val);
       }),
     enabled: !!user?.id,
   });
