@@ -1,8 +1,7 @@
 {
   "include": [
     "**/*.ts",
-    "**/*.tsx",
-    ".cloudflare/types"
+    "**/*.tsx"
   ],
   "compilerOptions": {
     "target": "ES2022",
