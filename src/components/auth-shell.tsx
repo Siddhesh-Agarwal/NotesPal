@@ -51,7 +51,7 @@ export function AuthShell({
   noteLines = [],
 }: AuthShellProps) {
   return (
-    <div className="min-h-dvh bg-[#fff8e7] text-[#2f2a22] selection:bg-[#f2c14e] selection:text-[#231f18] dark:bg-[#17140f] dark:text-[#f6ecd6]">
+    <div className="flex min-h-dvh flex-col bg-[#fff8e7] text-[#2f2a22] selection:bg-[#f2c14e] selection:text-[#231f18] dark:bg-[#17140f] dark:text-[#f6ecd6]">
       <header className="border-b border-[#e6d7b8]/80 dark:border-[#332c20]">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-6">
           <Link
@@ -79,12 +79,12 @@ export function AuthShell({
         </div>
       </header>
 
-      <main className="relative">
+      <main className="relative flex flex-1 flex-col">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 bg-[radial-gradient(#d8c8a6_1px,transparent_1px)] opacity-50 [background-size:22px_22px] dark:bg-[radial-gradient(#3a3124_1px,transparent_1px)]"
         />
-        <div className="relative mx-auto grid max-w-5xl gap-10 px-6 py-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center lg:py-16">
+        <div className="relative mx-auto my-auto grid w-full max-w-5xl gap-10 px-6 py-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center lg:py-16">
           <div className="mx-auto w-full max-w-lg lg:mx-0">{children}</div>
           {noteTitle && (
             <aside
