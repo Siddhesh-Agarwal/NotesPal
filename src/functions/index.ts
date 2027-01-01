@@ -11,8 +11,17 @@ import {
   getUserNotesStatement,
   getUserStatement,
 } from "@/db/statements";
-import { DodoPaymentsClient } from "@/integrations/dodopayments";
+import {
+  DODO_PRODUCT_ID,
+  DodoPaymentsClient,
+} from "@/integrations/dodopayments";
+import { getAppUrl } from "@/lib/app-url";
 import { auth } from "@/lib/auth";
+import {
+  getRemainingTrialDays,
+  hasActiveAccess,
+  SUBSCRIPTION_PRICE,
+} from "@/lib/trial";
 import { noteSchema } from "@/schema";
 
 /**
@@ -52,16 +61,15 @@ const subscriptionMiddleware = createMiddleware()
       throw new Error("User not found.");
     }
 
-    if (user.subscribedTill === null) {
-      const now = new Date();
-      const thirtyDaysLater = new Date(
-        user.createdAt.valueOf() + 30 * 24 * 60 * 60 * 1000,
-      );
-      if (now > thirtyDaysLater) {
-        throw new Error("Trial period expired. Please subscribe to continue.");
+    if (!hasActiveAccess(user)) {
+      if (user.subscribedTill === null) {
+        throw new Error(
+          `Your 30-day free trial has ended. Subscribe for ${SUBSCRIPTION_PRICE} to continue.`,
+        );
       }
-    } else if (user.subscribedTill < new Date()) {
-      throw new Error("Subscription expired. Please renew to continue.");
+      throw new Error(
+        `Your subscription has expired. Renew for ${SUBSCRIPTION_PRICE} to continue.`,
+      );
     }
 
     return next({
@@ -73,7 +81,7 @@ const subscriptionMiddleware = createMiddleware()
   });
 
 export const getNotesFn = createServerFn({ method: "GET" })
-  .middleware([authMiddleware])
+  .middleware([authMiddleware, subscriptionMiddleware])
   .handler(async ({ context }) => {
     const userId = context.user.id;
     const notes = await getUserNotesStatement.all({ userId });
@@ -139,7 +147,7 @@ export const updateNoteFn = createServerFn({ method: "POST" })
   });
 
 export const deleteNoteFn = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
+  .middleware([authMiddleware, subscriptionMiddleware])
   .validator(z.object({ noteId: z.string() }))
   .handler(async ({ data: { noteId }, context }) => {
     const userId = context.user.id;
@@ -176,43 +184,71 @@ export const getUserFn = createServerFn({ method: "GET" })
 
 export const getCustomerPortalFn = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
-  .validator(
-    z.object({
-      customerId: z.string(),
-    }),
-  )
-  .handler(async ({ data: { customerId }, context }) => {
+  .handler(async ({ context }) => {
     const user = await getUserStatement.get({ userId: context.user.id });
-    if (!user || user.customerId !== customerId) {
-      throw new Error("Unauthorized access to customer portal.");
+    if (!user) {
+      throw new Error("User not found.");
     }
-    const res =
-      await DodoPaymentsClient.customers.customerPortal.create(customerId);
+
+    let customerId = user.dodoCustomerId;
+    if (!customerId) {
+      const customers = await DodoPaymentsClient.customers.list({
+        email: user.email,
+      });
+      customerId = customers.items[0]?.customer_id ?? null;
+      if (customerId) {
+        await db
+          .update(userTable)
+          .set({ dodoCustomerId: customerId })
+          .where(eq(userTable.id, user.id));
+      }
+    }
+
+    if (!customerId) {
+      throw new Error("No billing account found. Please subscribe first.");
+    }
+
+    const request = getRequest?.();
+    const res = await DodoPaymentsClient.customers.customerPortal.create(
+      customerId,
+      {
+        return_url: `${getAppUrl(request?.url)}/notes`,
+      },
+    );
     return res;
   });
 
 export const getCheckoutSessionFn = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
-  .validator(
-    z.object({
-      customerId: z.string(),
-    }),
-  )
-  .handler(async ({ data: { customerId }, context }) => {
+  .handler(async ({ context }) => {
     const user = await getUserStatement.get({ userId: context.user.id });
-    if (!user || user.customerId !== customerId) {
-      throw new Error("Unauthorized access to checkout.");
+    if (!user) {
+      throw new Error("User not found.");
     }
+
+    if (user.subscribedTill !== null && user.subscribedTill > new Date()) {
+      throw new Error("You already have an active subscription.");
+    }
+
+    const customer = user.dodoCustomerId
+      ? { customer_id: user.dodoCustomerId }
+      : { email: user.email, name: context.user.name };
+    const trialDays = getRemainingTrialDays(user.createdAt);
+    const request = getRequest?.();
+
     const res = await DodoPaymentsClient.checkoutSessions.create({
-      customer: {
-        customer_id: customerId,
-      },
+      customer,
       product_cart: [
         {
-          product_id: "pdt_0NWd9SA5jGlOQIhWLPf83",
+          product_id: DODO_PRODUCT_ID,
           quantity: 1,
         },
       ],
+      ...(trialDays > 0
+        ? { subscription_data: { trial_period_days: trialDays } }
+        : {}),
+      return_url: `${getAppUrl(request?.url)}/success`,
+      metadata: { app_user_id: user.id },
     });
     return res;
   });

@@ -1,11 +1,21 @@
-import { checkout, dodopayments, portal } from "@dodopayments/better-auth";
+import {
+  checkout,
+  dodopayments,
+  portal,
+  webhooks,
+} from "@dodopayments/better-auth";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { tanstackStartCookies } from "better-auth/tanstack-start";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
-import { DodoPaymentsClient } from "@/integrations/dodopayments";
+import {
+  DODO_PRODUCT_ID,
+  DodoPaymentsClient,
+} from "@/integrations/dodopayments";
+import { handleDodoWebhook } from "@/integrations/dodopayments-webhooks";
+import { getAppUrl } from "./app-url";
 import { generateSalt } from "./encrypt";
 
 export const auth = betterAuth({
@@ -16,6 +26,29 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+  },
+  user: {
+    additionalFields: {
+      firstName: {
+        type: "string",
+        required: false,
+      },
+      lastName: {
+        type: "string",
+        required: false,
+      },
+      salt: {
+        type: "string",
+        required: false,
+        input: false,
+        returned: false,
+      },
+      subscribedTill: {
+        type: "date",
+        required: false,
+        input: false,
+      },
+    },
   },
   databaseHooks: {
     user: {
@@ -41,11 +74,17 @@ export const auth = betterAuth({
           products: [
             {
               slug: "notespal-subscription",
-              productId: "pdt_0NWd9SA5jGlOQIhWLPf83",
+              productId: DODO_PRODUCT_ID,
             },
           ],
+          successUrl: `${getAppUrl()}/success`,
+          authenticatedUsersOnly: true,
         }),
         portal(),
+        webhooks({
+          webhookKey: process.env.DODO_PAYMENTS_WEBHOOK_KEY ?? "",
+          onPayload: handleDodoWebhook,
+        }),
       ],
     }),
   ],

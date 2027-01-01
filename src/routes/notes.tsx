@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { NoteCard } from "@/components/note";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   ButtonGroup,
   ButtonGroupSeparator,
@@ -38,7 +38,6 @@ import { Spinner } from "@/components/ui/spinner";
 import {
   createNoteFn,
   deleteNoteFn,
-  getCheckoutSessionFn,
   getCustomerPortalFn,
   getNotesFn,
   getUserFn,
@@ -47,6 +46,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { queryClient } from "@/integrations/query";
 import { authClient } from "@/lib/auth-client";
 import { getAvatarUrl } from "@/lib/avatar";
+import { getRemainingTrialDays } from "@/lib/trial";
 import { store } from "@/store";
 
 export const Route = createFileRoute("/notes")({
@@ -106,26 +106,18 @@ function RouteComponent() {
 
   const { data: customerPortal } = useQuery({
     queryKey: ["customerPortal", user?.id],
-    queryFn: () =>
-      getCustomerPortalFn({
-        data: { customerId: storeState?.customerId ?? "" },
-      }),
+    queryFn: () => getCustomerPortalFn(),
     enabled:
-      !!storeState?.customerId &&
+      !!user?.id &&
       !!storeState?.subscribedTill &&
       storeState.subscribedTill > new Date(),
   });
 
-  const { data: checkoutData } = useQuery({
-    queryKey: ["checkout", user?.id],
-    queryFn: () =>
-      getCheckoutSessionFn({
-        data: { customerId: storeState?.customerId ?? "" },
-      }),
-    enabled:
-      !!storeState?.customerId &&
-      (!storeState?.subscribedTill || storeState.subscribedTill <= new Date()),
-  });
+  const trialDaysLeft = storeState?.createdAt
+    ? getRemainingTrialDays(new Date(storeState.createdAt))
+    : 0;
+  const hasActiveSubscription =
+    !!storeState?.subscribedTill && storeState.subscribedTill > new Date();
 
   async function refetchNotes() {
     await queryClient.invalidateQueries({
@@ -200,14 +192,12 @@ function RouteComponent() {
                     </DropdownMenuItem>
                   </Link>
                 ) : (
-                  checkoutData?.checkout_url && (
-                    <Link to={checkoutData.checkout_url} target="_blank">
-                      <DropdownMenuItem className="gap-2">
-                        <DollarSignIcon />
-                        Purchase NotesPal
-                      </DropdownMenuItem>
-                    </Link>
-                  )
+                  <Link to="/auth/checkout">
+                    <DropdownMenuItem className="gap-2">
+                      <DollarSignIcon />
+                      Purchase NotesPal
+                    </DropdownMenuItem>
+                  </Link>
                 )}
                 <DropdownMenuItem
                   className="gap-2"
@@ -227,6 +217,23 @@ function RouteComponent() {
             </DropdownMenu>
           </div>
         </div>
+        {storeState && !hasActiveSubscription && trialDaysLeft > 0 && (
+          <Alert className="mb-6">
+            <AlertTitle>30-day free trial</AlertTitle>
+            <AlertDescription className="flex items-center justify-between gap-4 text-base">
+              <span>
+                {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} left.
+                Subscribe for $5/month to keep access after your trial.
+              </span>
+              <Link
+                to="/auth/checkout"
+                className={buttonVariants({ size: "sm" })}
+              >
+                Subscribe
+              </Link>
+            </AlertDescription>
+          </Alert>
+        )}
         {notesStatus === "pending" ? (
           <div className="bg-background flex justify-center items-center h-full">
             <div className="flex gap-2 text-foreground items-center">
@@ -237,8 +244,14 @@ function RouteComponent() {
         ) : notesStatus === "error" ? (
           <Alert variant={"destructive"}>
             <AlertTitle className="text-2xl">Cannot load notes</AlertTitle>
-            <AlertDescription className="text-base">
-              {notesError.message}
+            <AlertDescription className="flex items-center justify-between gap-4 text-base">
+              <span>{notesError.message}</span>
+              <Link
+                to="/auth/checkout"
+                className={buttonVariants({ size: "sm" })}
+              >
+                Subscribe for $5/month
+              </Link>
             </AlertDescription>
           </Alert>
         ) : notes.length === 0 ? (

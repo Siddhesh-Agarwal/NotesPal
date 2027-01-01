@@ -1,6 +1,6 @@
 import { bindings, defineConfig } from "cf/config";
 
-export default defineConfig({
+export default defineConfig((ctx) => ({
   worker: {
     name: "notespal",
     compatibilityDate: "2026-12-17",
@@ -20,7 +20,11 @@ export default defineConfig({
       DODO_PAYMENTS_API_KEY: bindings.secret(),
       DODO_PAYMENTS_WEBHOOK_KEY: bindings.secret(),
       BETTER_AUTH_SECRET: bindings.secret(),
-      BETTER_AUTH_URL: bindings.secret(),
+      BETTER_AUTH_URL: bindings.text(
+        ctx.mode === "production"
+          ? "https://notespal.siddhesh.cc"
+          : "http://localhost:5173",
+      ),
     },
   },
-});
+}));

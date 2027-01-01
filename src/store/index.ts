@@ -8,8 +8,9 @@ export const store = new Store<
       | "lastName"
       | "email"
       | "id"
-      | "customerId"
+      | "dodoCustomerId"
       | "subscribedTill"
+      | "createdAt"
     >
   | undefined
 >(undefined);

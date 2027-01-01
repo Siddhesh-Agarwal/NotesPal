@@ -10,14 +10,18 @@ import { authClient } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 type Props = {
-  checkout_id: string | undefined;
+  payment_id: string | undefined;
+  subscription_id: string | undefined;
+  status: string | undefined;
 };
 
 export const Route = createFileRoute("/success")({
   component: RouteComponent,
   validateSearch: (search: Record<string, unknown>): Props => {
     return {
-      checkout_id: search.checkout_id?.toString(),
+      payment_id: search.payment_id?.toString(),
+      subscription_id: search.subscription_id?.toString(),
+      status: search.status?.toString(),
     };
   },
 });
@@ -27,13 +31,13 @@ function RouteComponent() {
     authClient.useSession();
   const user = session?.user;
   const navigate = useNavigate();
-  const { checkout_id } = Route.useSearch();
+  const { payment_id, subscription_id, status } = Route.useSearch();
 
   useEffect(() => {
-    if ((!isSessionPending && !session) || checkout_id === undefined) {
+    if (!isSessionPending && !session) {
       navigate({ to: "/" });
     }
-  }, [session, navigate, checkout_id, isSessionPending]);
+  }, [session, navigate, isSessionPending]);
 
   if (isSessionPending) {
     return (
@@ -46,6 +50,9 @@ function RouteComponent() {
   if (!session) {
     return null;
   }
+
+  const reference = subscription_id ?? payment_id;
+  const isConfirmed = status === "active" || status === "succeeded";
 
   return (
     <div className="h-screen bg-background flex items-center justify-center px-6 py-12">
@@ -62,12 +69,15 @@ function RouteComponent() {
 
           <CardContent className="p-0">
             <h1 className="text-2xl md:text-3xl font-semibold text-foreground">
-              Thanks for subscribing!
+              {isConfirmed
+                ? "Thanks for subscribing!"
+                : "Confirming your subscription..."}
             </h1>
             <p className="mt-2 text-sm text-muted-foreground max-w-xl mx-auto">
-              You're officially on the list. We'll send occasional updates,
-              product news, and the occasional clever one-liner (no promises).
-              If you provided an email, we've sent a confirmation below.
+              Dodo Payments will email your invoice and receipts to{" "}
+              {user?.email ?? "your email"}. If your 30-day free trial is still
+              active, you'll receive a reminder before the first $5/month
+              charge.
             </p>
 
             {user?.email && (
@@ -79,12 +89,13 @@ function RouteComponent() {
                 </Badge>
               </div>
             )}
-            {/* Display checkout_id */}
-            {checkout_id && (
+            {reference && (
               <div className="mt-4 items-center space-x-2 px-4 py-2">
-                <span className="text-sm">Checkout ID:</span>
+                <span className="text-sm">
+                  {subscription_id ? "Subscription ID:" : "Payment ID:"}
+                </span>
                 <span className="text-muted-foreground/80 text-sm font-mono">
-                  {checkout_id}
+                  {reference}
                 </span>
               </div>
             )}
@@ -101,8 +112,8 @@ function RouteComponent() {
 
             <div className="mt-6 text-xs text-muted-foreground">
               <span>
-                You can unsubscribe anytime. We respect your inbox. We also
-                respect memes, which is why there will only be tasteful ones.
+                You can manage or cancel your subscription anytime from your
+                account menu.
               </span>
             </div>
           </CardContent>

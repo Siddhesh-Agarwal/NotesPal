@@ -13,7 +13,7 @@ export type User = {
   name: string;
   email: string;
   salt: string | null;
-  customerId: string | null;
+  dodoCustomerId: string | null;
   subscribedTill: Date | null;
   createdAt: Date;
 };

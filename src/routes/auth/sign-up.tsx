@@ -55,8 +55,8 @@ function RouteComponent() {
       },
       {
         onSuccess: () => {
-          toast.success("Signed up successfully");
-          navigate({ to: "/auth/checkout" });
+          toast.success("Signed up — your 30-day free trial has started");
+          navigate({ to: "/notes" });
         },
         onError: (ctx) => {
           toast.error("Failed to sign up", {

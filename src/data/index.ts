@@ -7,7 +7,7 @@ export const metadata: Meta = {
   author: "Siddhesh Agarwal",
   site: import.meta.env.DEV
     ? "http://localhost:5173"
-    : "https://notespal.siddhesh-agarwal.workers.dev",
+    : "https://notespal.siddhesh.cc",
 };
 
 export const TAPE_COLORS = [

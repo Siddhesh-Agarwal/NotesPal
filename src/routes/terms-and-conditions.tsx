@@ -57,10 +57,12 @@ function RouteComponent() {
       <section id={useId()}>
         <h2>3. Subscription and Payment</h2>
         <p>
-          NotesPal operates on a subscription model priced at{" "}
-          <strong>$5 per year</strong>. All payments are securely processed
-          through <strong>Dodopayments</strong>. Subscriptions automatically
-          renew unless canceled before the renewal date.
+          NotesPal starts every customer with a{" "}
+          <strong>30-day free trial</strong>. After the trial ends, NotesPal
+          costs <strong>$5 per month</strong> to continue. All payments and
+          invoices are securely handled and emailed by{" "}
+          <strong>Dodo Payments</strong>. Subscriptions automatically renew
+          monthly unless canceled before the renewal date.
         </p>
         <p>
           We reserve the right to change the subscription price, with advance

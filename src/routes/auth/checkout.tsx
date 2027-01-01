@@ -45,11 +45,11 @@ function RouteComponent() {
     error: checkoutError,
   } = useQuery({
     queryKey: ["checkout", user?.id],
-    queryFn: () =>
-      getCheckoutSessionFn({
-        data: { customerId: storeState?.customerId ?? "" },
-      }),
-    enabled: !!storeState?.customerId,
+    queryFn: () => getCheckoutSessionFn(),
+    enabled:
+      !!user?.id &&
+      !isLoadingUser &&
+      (!storeState?.subscribedTill || storeState.subscribedTill <= new Date()),
   });
 
   useEffect(() => {
@@ -131,7 +131,7 @@ function RouteComponent() {
                   </span>
                 </>
               ) : (
-                "You'll be redirected to complete your subscription purchase. The 30-day trial period is handled automatically by our payment provider."
+                "You'll be redirected to subscribe for $5/month. Your 30-day free trial is included, and Dodo Payments emails your invoice and receipts."
               )}
             </p>
 
@@ -180,8 +180,8 @@ function RouteComponent() {
 
             <div className="mt-6 text-xs text-muted-foreground">
               <span>
-                Your subscription includes a 30-day trial period. You can cancel
-                anytime from your account settings.
+                Your subscription is $5/month after the 30-day free trial. You
+                can cancel anytime from your account settings.
               </span>
             </div>
           </CardContent>
