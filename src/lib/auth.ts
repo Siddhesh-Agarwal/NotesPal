@@ -16,6 +16,7 @@ import {
 } from "@/integrations/dodopayments";
 import { handleDodoWebhook } from "@/integrations/dodopayments-webhooks";
 import { getAppUrl } from "./app-url";
+import { sendPasswordResetEmail } from "./email";
 import { generateSalt } from "./encrypt";
 
 export const auth = betterAuth({
@@ -26,6 +27,13 @@ export const auth = betterAuth({
   }),
   emailAndPassword: {
     enabled: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendPasswordResetEmail({
+        email: user.email,
+        name: user.name,
+        url,
+      });
+    },
   },
   user: {
     additionalFields: {

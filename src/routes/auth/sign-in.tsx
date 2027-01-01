@@ -125,7 +125,15 @@ function RouteComponent() {
               name="password"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className={authLabelClass}>Password</FormLabel>
+                  <div className="flex items-center justify-between gap-3">
+                    <FormLabel className={authLabelClass}>Password</FormLabel>
+                    <Link
+                      to="/auth/forgot-password"
+                      className={cn("text-xs", authLinkClass)}
+                    >
+                      Forgot password?
+                    </Link>
+                  </div>
                   <FormControl>
                     <Input
                       {...field}
