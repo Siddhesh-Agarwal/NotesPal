@@ -159,6 +159,12 @@ importers:
       '@tailwindcss/typography':
         specifier: ^0.5.20
         version: 0.5.20(tailwindcss@4.3.5)
+      '@testing-library/dom':
+        specifier: ^10.4.2
+        version: 10.4.2
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@types/node':
         specifier: ^26.6.12
         version: 26.6.12
@@ -253,6 +259,10 @@ packages:
     resolution: {integrity: sha512-PBD4t1z/yythmTKxpfqMBzoILri96GfWiGk/oB9N6D9dRdX+8MRgv7SWuS2JKGMgqzPv8OmCRjQndxa0y9km7Q==}
     engines: {node: '>=6.0.0'}
     hasBin: true
+
+  '@babel/runtime@7.29.20':
+    resolution: {integrity: sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==}
+    engines: {node: '>=6.9.0'}
 
   '@babel/template@7.29.17':
     resolution: {integrity: sha512-D4nOLKOzIBwn7/Z78h3UPEwzFObmPVTukBJ9+63BijgMVeLj6mQ77FJb6YCZ4QBo6VjAk/yj4QnpKusTcBy6vA==}
@@ -2700,6 +2710,25 @@ packages:
     resolution: {integrity: sha512-Hg01RhU1g50m5mYV73M5lBOjrbo2qh5Pofg5BZv40q3ibIPjWeKDXO3rFqFkPLJ455PTS547K6w9q6ci967R9g==}
     engines: {node: '>=20.19'}
 
+  '@testing-library/dom@10.4.2':
+    resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
+    engines: {node: '>=18'}
+
+  '@testing-library/react@16.3.3':
+    resolution: {integrity: sha512-Uo193NgQbPMz6lrrhtRQQFcMC6Re/ELLFbbuVL30WDlZxlpZf9/lMHTAVxPRLw1q1iu9OJmR1c2BLiENRstdBg==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      '@testing-library/dom': ^10.0.0
+      '@types/react': ^18.0.0 || ^19.0.0
+      '@types/react-dom': ^18.0.0 || ^19.0.0
+      react: ^18.0.0 || ^19.0.0
+      react-dom: ^18.0.0 || ^19.0.0
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      '@types/react-dom':
+        optional: true
+
   '@tiptap/core@3.35.4':
     resolution: {integrity: sha512-KL03cTPtBXYGYeonWWsFbksfHJrCWG6Jee6byw86SENjVL9ug4qjUvSrF3IBH2m+KsXw6OrxYhw2ZYDKQ2yggw==}
     peerDependencies:
@@ -2854,6 +2883,9 @@ packages:
 
   '@tiptap/starter-kit@3.35.4':
     resolution: {integrity: sha512-NdwyTnrGHHb141xh7Ei/1TnbECGzbeoUnWQQ0QKnr0AKtnJ1Hfwmq7/KjAgOBToagkTaB/0s2vsZrhJVk/WRSg==}
+
+  '@types/aria-query@5.0.4':
+    resolution: {integrity: sha512-rfT93uj5s0PRL7EzccGMs3brplhcrghnDoV26NqKhCAS1hVo+WdNsPvE/yb6ilfr5hi2MEk6d5EWJTKdxg8jVw==}
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -3062,12 +3094,23 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
+  ansi-regex@5.0.1:
+    resolution: {integrity: sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ==}
+    engines: {node: '>=8'}
+
+  ansi-styles@5.2.0:
+    resolution: {integrity: sha512-Cxwpt2SfTzTtXcfOlzGEee8O+c+MmUgGrNiBcXnuWxuFJHe6a5Hz7qwhwe5OgaSYI0IJvkLqWX1ASG+cJOkEiA==}
+    engines: {node: '>=10'}
+
   ansis@4.6.2:
     resolution: {integrity: sha512-6trINiWJ9ihLLBlRggiE7HRXYA9zHwjHuDiyeP7c6B1epqi5qRISfQ6E8DzVwM/TMl+MiqHIcKllX/SXwmBR4Q==}
     engines: {node: '>=14'}
 
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
+
+  aria-query@5.3.0:
+    resolution: {integrity: sha512-b0P0sZPKtyu8HkeRAfCq0IfURZK+SuwMjY1UXGBU27wpAiTwQAIlq56IbIO+ytk/JjS1fMR14ee5WBBfKi5J6A==}
 
   assertion-error@2.0.1:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
@@ -3239,6 +3282,10 @@ packages:
   defu@6.1.7:
     resolution: {integrity: sha512-7z22QmUWiQ/2d0KkdYmANbRUVABpZ9SNYyH5vx6PZ+nE5bcC0l7uFvEfHlyld/HcGBFTL536ClDt3DEcSlEJAQ==}
 
+  dequal@2.0.3:
+    resolution: {integrity: sha512-0je+qPKHEMohvfRTCEo3CrPG6cAzAYgmzKyxRiYSSDkS6eGJdyVJm7WaYA5ECaAD9wLB2T4EEeymA5aFVcYXCA==}
+    engines: {node: '>=6'}
+
   detect-libc@2.1.2:
     resolution: {integrity: sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ==}
     engines: {node: '>=8'}
@@ -3256,6 +3303,9 @@ packages:
   dodopayments@2.68.0:
     resolution: {integrity: sha512-tuGO+cKV/UOrg6wWgbXPyPHZN2QZdyeMsLoVTbh6wJeKXbiJURzuNvXFd646GMvja424UFvoY43Csmj7riFmhQ==}
     hasBin: true
+
+  dom-accessibility-api@0.5.16:
+    resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
 
   dompurify@3.5.3:
     resolution: {integrity: sha512-9BxfUHwd3IaEyVPtuPJtby9zT4rMmVY3KRJ3AloWZvEa2l1poVqHB+fknyv8ySOWDfNFXays4eEzqNP2/uesxQ==}
@@ -3625,6 +3675,10 @@ packages:
       '@types/react':
         optional: true
 
+  lz-string@1.5.0:
+    resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
+    hasBin: true
+
   magic-string@0.30.21:
     resolution: {integrity: sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ==}
 
@@ -3737,6 +3791,10 @@ packages:
     engines: {node: '>=14'}
     hasBin: true
 
+  pretty-format@27.5.1:
+    resolution: {integrity: sha512-Qb1gy5OrP5+zDf2Bvnzdl3jsTf1qXVMazbvCoKhtKqVs4/YK4ozX4gKQJJVyNe+cajNPn0KoC0MC3FUmaHWEmQ==}
+    engines: {node: ^10.13.0 || ^12.13.0 || ^14.15.0 || >=15.0.0}
+
   prosemirror-changeset@2.5.1:
     resolution: {integrity: sha512-QsFXLikkQypTLW06j62tH8Yzukw7CbSZJ17CnEuz/9zMDFlCB/riQcXXBHqS6P/ApQ9n91kNcbqd0zjAQFHEkg==}
 
@@ -3807,6 +3865,9 @@ packages:
     peerDependenciesMeta:
       '@types/react':
         optional: true
+
+  react-is@17.0.2:
+    resolution: {integrity: sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==}
 
   react-remove-scroll-bar@2.3.9:
     resolution: {integrity: sha512-U6bw41y+wEfQ0cIkoAsQOjJh1X73O4QA9HukDUY3wFeFyFWfKMHt4P7l44hfM6WesWeOH3gR3zHyInHNvKKcXg==}
@@ -4393,6 +4454,8 @@ snapshots:
   '@babel/parser@7.29.21':
     dependencies:
       '@babel/types': 7.29.20
+
+  '@babel/runtime@7.29.20': {}
 
   '@babel/template@7.29.17':
     dependencies:
@@ -6529,6 +6592,27 @@ snapshots:
 
   '@tanstack/virtual-file-routes@1.162.1': {}
 
+  '@testing-library/dom@10.4.2':
+    dependencies:
+      '@babel/code-frame': 7.29.20
+      '@babel/runtime': 7.29.20
+      '@types/aria-query': 5.0.4
+      aria-query: 5.3.0
+      dom-accessibility-api: 0.5.16
+      lz-string: 1.5.0
+      picocolors: 1.1.1
+      pretty-format: 27.5.1
+
+  '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@babel/runtime': 7.29.20
+      '@testing-library/dom': 10.4.2
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+    optionalDependencies:
+      '@types/react': 19.3.4
+      '@types/react-dom': 19.3.0(@types/react@19.3.4)
+
   '@tiptap/core@3.35.4(@tiptap/pm@3.35.4)':
     dependencies:
       '@tiptap/pm': 3.35.4
@@ -6706,6 +6790,8 @@ snapshots:
       '@tiptap/extensions': 3.35.4(@tiptap/core@3.35.4(@tiptap/pm@3.35.4))(@tiptap/pm@3.35.4)
       '@tiptap/pm': 3.35.4
 
+  '@types/aria-query@5.0.4': {}
+
   '@types/chai@5.2.3':
     dependencies:
       '@types/deep-eql': 4.0.2
@@ -6833,9 +6919,17 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
+  ansi-regex@5.0.1: {}
+
+  ansi-styles@5.2.0: {}
+
   ansis@4.6.2: {}
 
   argparse@2.0.1: {}
+
+  aria-query@5.3.0:
+    dependencies:
+      dequal: 2.0.3
 
   assertion-error@2.0.1: {}
 
@@ -6963,6 +7057,8 @@ snapshots:
 
   defu@6.1.7: {}
 
+  dequal@2.0.3: {}
+
   detect-libc@2.1.2: {}
 
   detect-node-es@1.1.0: {}
@@ -6974,6 +7070,8 @@ snapshots:
   dodopayments@2.68.0:
     dependencies:
       standardwebhooks: 1.4.2
+
+  dom-accessibility-api@0.5.16: {}
 
   dompurify@3.5.3:
     optionalDependencies:
@@ -7264,6 +7362,8 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
+  lz-string@1.5.0: {}
+
   magic-string@0.30.21:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
@@ -7364,6 +7464,12 @@ snapshots:
       source-map-js: 1.3.0
 
   prettier@3.10.3: {}
+
+  pretty-format@27.5.1:
+    dependencies:
+      ansi-regex: 5.0.1
+      ansi-styles: 5.2.0
+      react-is: 17.0.2
 
   prosemirror-changeset@2.5.1:
     dependencies:
@@ -7515,6 +7621,8 @@ snapshots:
       react: 19.3.1
     optionalDependencies:
       '@types/react': 19.3.4
+
+  react-is@17.0.2: {}
 
   react-remove-scroll-bar@2.3.9(@types/react@19.3.4)(react@19.3.1):
     dependencies:

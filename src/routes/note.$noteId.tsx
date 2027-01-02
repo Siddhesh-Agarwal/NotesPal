@@ -10,7 +10,7 @@ import {
   StickyNote,
   UnlockIcon,
 } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
@@ -42,11 +42,9 @@ import { TAPE_COLORS } from "@/data";
 import { getNoteFn, getUserFn, updateNoteFn } from "@/functions";
 import { queryClient } from "@/integrations/query";
 import { authClient } from "@/lib/auth-client";
-import {
-  createEncryptedNote,
-  decryptNote,
-  deriveMasterKey,
-} from "@/lib/encrypt";
+import { createEncryptedNote, deriveMasterKey } from "@/lib/encrypt";
+import { getNoteSaveDecision } from "@/lib/note-save";
+import { unlockEncryptedNote } from "@/lib/note-unlock";
 import { cn } from "@/lib/utils";
 import type { Note } from "@/types";
 
@@ -127,118 +125,96 @@ function RouteComponent() {
   });
 
   const [note, setNote] = useState<Note | null>(null);
+  const [isDecrypted, setIsDecrypted] = useState(false);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const pendingUpdateRef = useRef<Pick<
     Note,
     "content" | "tapeColor" | "encryptedKey" | "iv"
   > | null>(null);
   const lastDecryptedContentRef = useRef<string | null>(null);
-
-  const decryptAndSetNote = useCallback(
-    async (encryptedNote: Note, key: CryptoKey) => {
-      setIsDecrypting(true);
-      lastDecryptedContentRef.current = null;
-      try {
-        if (encryptedNote.encryptedKey === null || encryptedNote.iv === null) {
-          throw new Error("Cannot decrypt a note that is not encrypted");
-        }
-        const decryptedContent = await decryptNote(
-          encryptedNote.content,
-          encryptedNote.encryptedKey,
-          encryptedNote.iv,
-          key,
-        );
-        lastDecryptedContentRef.current = decryptedContent;
-        setNote({ ...encryptedNote, content: decryptedContent });
-      } catch (err) {
-        console.error(err);
-        toast.error("Invalid master password or corrupted note data.");
-        setShowPasswordDialog(true);
-      } finally {
-        setIsDecrypting(false);
-      }
-    },
-    [],
-  );
+  const initializedNoteIdRef = useRef<string | null>(null);
 
   async function handlePasswordSubmit(password: string) {
     if (!dbUser?.salt || !password) return;
 
+    const encryptedNote = data?.encryptedKey && data?.iv ? data : null;
     try {
       setIsDecrypting(true);
-      const saltBuffer = new Uint8Array(
-        atob(dbUser.salt)
-          .split("")
-          .map((c) => c.charCodeAt(0)),
-      );
-      const key = await deriveMasterKey({
-        password,
-        salt: saltBuffer,
-      });
-      setMasterKey(key);
-      setShowPasswordDialog(false);
 
-      if (data?.encryptedKey && data?.iv) {
-        await decryptAndSetNote(data, key);
+      if (encryptedNote) {
+        const unlocked = await unlockEncryptedNote({
+          content: encryptedNote.content,
+          encryptedKey: encryptedNote.encryptedKey,
+          iv: encryptedNote.iv,
+          password,
+          salt: dbUser.salt,
+        });
+        lastDecryptedContentRef.current = unlocked.content;
+        setNote({ ...encryptedNote, content: unlocked.content });
+        setIsDecrypted(true);
+        setMasterKey(unlocked.key);
+      } else {
+        const saltBuffer = new Uint8Array(
+          atob(dbUser.salt)
+            .split("")
+            .map((c) => c.charCodeAt(0)),
+        );
+        const key = await deriveMasterKey({
+          password,
+          salt: saltBuffer,
+        });
+        setIsDecrypted(true);
+        setMasterKey(key);
       }
+
+      setShowPasswordDialog(false);
     } catch (err) {
       console.error(err);
-      toast.error("Failed to derive master key");
+      if (encryptedNote) {
+        lastDecryptedContentRef.current = null;
+        setIsDecrypted(false);
+        setMasterKey(null);
+        toast.error("Invalid master password or corrupted note data.");
+      } else {
+        toast.error("Failed to derive master key");
+      }
+      setShowPasswordDialog(true);
     } finally {
       setIsDecrypting(false);
     }
   }
 
-  // Initialize note from query data and decrypt if needed
+  // Initialize local note state once per note. Later query refetches come from
+  // our own saves, so keep local editor state and focus intact.
   useEffect(() => {
-    if (data) {
-      if (data.encryptedKey && data.iv) {
-        if (masterKey) {
-          decryptAndSetNote(data, masterKey);
-        } else {
-          lastDecryptedContentRef.current = null;
-          setShowPasswordDialog(true);
-          setNote(data); // Set the encrypted note for now
-        }
-      } else {
-        lastDecryptedContentRef.current = null;
-        setNote(data);
-      }
+    if (!data) return;
+    if (initializedNoteIdRef.current === data.id) return;
+
+    initializedNoteIdRef.current = data.id;
+    lastDecryptedContentRef.current = null;
+    setMasterKey(null);
+    setIsDecrypted(false);
+    setNote(data);
+
+    if (data.encryptedKey && data.iv) {
+      setShowPasswordDialog(true);
+    } else {
+      setIsDecrypted(true);
+      setShowPasswordDialog(false);
     }
-  }, [data, masterKey, decryptAndSetNote]);
+  }, [data]);
 
   // Debounced save with 1 second delay
   useEffect(() => {
     if (!note || !data || isDecrypting) return;
 
-    // Don't save if note is still encrypted and we're waiting for password
-    if (note.encryptedKey && !masterKey) return;
-
-    // Wait until an encrypted note has been decrypted before comparing content
-    if (
-      data.encryptedKey &&
-      masterKey &&
-      lastDecryptedContentRef.current === null
-    ) {
-      return;
-    }
-
-    // Check if note actually changed
-    const hasContentChanged =
-      data.encryptedKey && masterKey
-        ? note.content !== lastDecryptedContentRef.current
-        : note.content !== data.content;
-    const hasColorChanged = note.tapeColor !== data.tapeColor;
-    const isNowEncrypted = !!note.encryptedKey;
-    const wasEncrypted = !!data.encryptedKey;
-
-    if (
-      !hasContentChanged &&
-      !hasColorChanged &&
-      isNowEncrypted === wasEncrypted
-    ) {
-      return;
-    }
+    const decision = getNoteSaveDecision({
+      note,
+      data,
+      hasMasterKey: !!masterKey,
+      decryptedContent: lastDecryptedContentRef.current,
+    });
+    if (decision.kind === "skip") return;
 
     // Clear existing timeout
     if (saveTimeoutRef.current) {
@@ -254,7 +230,7 @@ function RouteComponent() {
         iv: note.iv,
       };
 
-      if (masterKey && note.encryptedKey) {
+      if (decision.shouldEncrypt && masterKey) {
         // Encrypt content before sending to server
         const { encryptedContent, encryptedKey, iv } =
           await createEncryptedNote({
@@ -267,9 +243,7 @@ function RouteComponent() {
           encryptedKey,
           iv,
         };
-      } else if (!masterKey && wasEncrypted) {
-        // This shouldn't happen if UI prevents editing without masterKey
-        return;
+        lastDecryptedContentRef.current = note.content;
       }
 
       pendingUpdateRef.current = updatePayload;
@@ -378,7 +352,7 @@ function RouteComponent() {
   }
 
   const isEncrypted = !!note?.encryptedKey;
-  const isLocked = isEncrypted && !masterKey;
+  const isLocked = isEncrypted && (!isDecrypted || !masterKey);
 
   return (
     <div className="flex min-h-dvh flex-col bg-[#fff8e7] text-[#2f2a22] selection:bg-[#f2c14e] selection:text-[#231f18] dark:bg-[#17140f] dark:text-[#f6ecd6]">
