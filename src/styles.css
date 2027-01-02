@@ -119,3 +119,132 @@
     --tracking-normal: 0.5px;
     --spacing: 0.25rem;
 }
+
+.note-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.note-editor-toolbar-placeholder {
+    min-height: 2.5rem;
+    border-bottom: 1px solid #e6d7b8;
+}
+
+.note-editor .ProseMirror {
+    min-height: 500px;
+    outline: none;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    color: #2f2a22;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 32px;
+}
+
+.note-editor .ProseMirror > * + * {
+    margin-top: 0.75rem;
+}
+
+.note-editor .ProseMirror p {
+    margin: 0;
+}
+
+.note-editor .ProseMirror h1,
+.note-editor .ProseMirror h2,
+.note-editor .ProseMirror h3 {
+    margin: 0;
+    font-family: inherit;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+.note-editor .ProseMirror h1 {
+    font-size: 2rem;
+}
+
+.note-editor .ProseMirror h2 {
+    font-size: 1.625rem;
+}
+
+.note-editor .ProseMirror h3 {
+    font-size: 1.3rem;
+}
+
+.note-editor .ProseMirror ul,
+.note-editor .ProseMirror ol {
+    margin: 0;
+    padding-left: 1.5rem;
+}
+
+.note-editor .ProseMirror ul {
+    list-style: disc;
+}
+
+.note-editor .ProseMirror ol {
+    list-style: decimal;
+}
+
+.note-editor .ProseMirror li {
+    line-height: 32px;
+}
+
+.note-editor .ProseMirror li p {
+    margin: 0;
+}
+
+.note-editor .ProseMirror blockquote {
+    margin: 0;
+    border-left: 3px solid #d9c8a6;
+    padding-left: 1rem;
+    color: #665946;
+    font-style: italic;
+}
+
+.note-editor .ProseMirror code {
+    border-radius: 0.375rem;
+    background: #f3e7ca;
+    padding: 0.125rem 0.35rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.9em;
+}
+
+.note-editor .ProseMirror pre {
+    margin: 0;
+    overflow-x: auto;
+    border-radius: 0.75rem;
+    background: #f3e7ca;
+    padding: 1rem;
+    line-height: 1.5;
+}
+
+.note-editor .ProseMirror pre code {
+    background: transparent;
+    padding: 0;
+    font-size: 0.9rem;
+}
+
+.note-editor .ProseMirror hr {
+    margin: 1.5rem 0;
+    border: 0;
+    border-top: 1px dashed #d9c8a6;
+}
+
+.note-editor .ProseMirror a {
+    color: #8a5f0a;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.note-editor .ProseMirror p.is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    float: left;
+    height: 0;
+    color: #9a8a70;
+    pointer-events: none;
+}
+
+.note-editor .ProseMirror ::selection {
+    background: #f2c14e;
+    color: #231f18;
+}
