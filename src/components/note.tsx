@@ -1,7 +1,7 @@
 import { Trash2Icon } from "lucide-react";
 import moment from "moment";
+import { isNoteEmpty, sanitizeNoteHtml } from "@/lib/note-content";
 import type { Note } from "@/types";
-import MarkdownPreview from "./markdown-preview";
 import { Button } from "./ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
 
@@ -12,6 +12,9 @@ export function NoteCard({
   note: Note;
   onDelete: () => void;
 }) {
+  const isEmpty = isNoteEmpty(note.content);
+  const html = sanitizeNoteHtml(note.content);
+
   return (
     <div
       className="rounded-sm shadow-lg p-6 pb-12 cursor-pointer transform hover:rotate-0 transition-all duration-200 hover:shadow-xl font-serif border border-gray-200 block bg-white w-full"
@@ -30,11 +33,11 @@ export function NoteCard({
         style={{ backgroundColor: note.tapeColor }}
       />
       <div>
-        {note.content.trim().length > 0 ? (
-          <MarkdownPreview
-            markdown={note.content}
-            size="sm"
-            className="text-ellipsis overflow-hidden"
+        {!isEmpty ? (
+          <div
+            className="prose prose-sm max-w-none overflow-hidden"
+            // biome-ignore lint/security/noDangerouslySetInnerHtml: sanitized with DOMPurify allowlist
+            dangerouslySetInnerHTML={{ __html: html }}
           />
         ) : (
           <Empty>
