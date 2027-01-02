@@ -17,7 +17,7 @@ export function NoteCard({
 
   return (
     <div
-      className="rounded-sm shadow-lg p-6 pb-12 cursor-pointer transform hover:rotate-0 transition-all duration-200 hover:shadow-xl font-serif border border-gray-200 block bg-white w-full"
+      className="rounded-sm shadow-lg p-6 pb-12 cursor-pointer transform hover:rotate-0 transition-all duration-200 hover:shadow-xl font-serif border border-gray-200 block bg-white text-ink w-full"
       style={{
         backgroundImage:
           "repeating-linear-gradient(transparent, transparent 31px, #e5e7eb 31px, #e5e7eb 32px)",
