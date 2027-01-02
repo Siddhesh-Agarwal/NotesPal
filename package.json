@@ -13,6 +13,7 @@
     "db:push": "env-cmd -f .env.local drizzle-kit push",
     "db:pull": "env-cmd -f .env.local drizzle-kit pull",
     "db:studio": "env-cmd -f .env.local drizzle-kit studio",
+    "test": "vitest run",
     "format": "biome format --write",
     "lint": "biome lint --write",
     "check": "biome check --write"
@@ -46,6 +47,7 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "dodopayments": "^2.68.0",
+    "dompurify": "^3.5.3",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.98.0",
     "marked": "^18.4.5",
@@ -74,6 +76,7 @@
     "jsdom": "^31.3.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
+    "vitest": "^5.1.2",
     "wrangler": "^4.177.0"
   }
 }
