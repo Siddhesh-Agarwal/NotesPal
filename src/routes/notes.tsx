@@ -13,6 +13,7 @@ import {
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { NoteCard } from "@/components/note";
+import { ThemeMenuItems } from "@/components/theme-menu-items";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -288,6 +289,7 @@ function RouteComponent() {
                     />
                     Logout
                   </DropdownMenuItem>
+                  <ThemeMenuItems />
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>

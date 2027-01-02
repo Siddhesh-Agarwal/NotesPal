@@ -4,6 +4,8 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource/architects-daughter';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @layer utilities {
     .bg-grid-16 {
         --grid-size: 8px;
@@ -247,4 +249,12 @@
 .note-editor .ProseMirror ::selection {
     background: #f2c14e;
     color: #231f18;
+}
+
+html {
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
 }
