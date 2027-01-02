@@ -4,8 +4,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   AlertCircleIcon,
   ArrowLeftIcon,
-  EyeIcon,
-  EyeOffIcon,
   LockIcon,
   PaletteIcon,
   ShieldCheckIcon,
@@ -16,7 +14,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
-import MarkdownPreview from "@/components/markdown-preview";
+import { NoteEditor } from "@/components/note-editor";
 import NotFoundPage from "@/components/page/not-found";
 import {
   Dialog,
@@ -40,7 +38,6 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { Spinner } from "@/components/ui/spinner";
-import { Textarea } from "@/components/ui/textarea";
 import { TAPE_COLORS } from "@/data";
 import { getNoteFn, getUserFn, updateNoteFn } from "@/functions";
 import { queryClient } from "@/integrations/query";
@@ -130,7 +127,6 @@ function RouteComponent() {
   });
 
   const [note, setNote] = useState<Note | null>(null);
-  const [isPreview, setIsPreview] = useState(false);
   const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const pendingUpdateRef = useRef<Pick<
     Note,
@@ -285,8 +281,8 @@ function RouteComponent() {
     }
   }, [isSessionPending, session, navigate]);
 
-  function handleContentChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
-    setNote((prev) => (prev ? { ...prev, content: e.target.value } : null));
+  function handleContentChange(html: string) {
+    setNote((prev) => (prev ? { ...prev, content: html } : null));
   }
 
   function handleColorChange(color: string) {
@@ -563,25 +559,6 @@ function RouteComponent() {
                   </div>
                 </PopoverContent>
               </Popover>
-
-              <button
-                type="button"
-                onClick={() => setIsPreview((val) => !val)}
-                disabled={isLocked}
-                aria-label={
-                  isPreview ? "Switch to edit mode" : "Switch to preview mode"
-                }
-                className={cn(primaryButtonClass, "px-3.5")}
-              >
-                {isPreview ? (
-                  <EyeOffIcon aria-hidden="true" className="size-4" />
-                ) : (
-                  <EyeIcon aria-hidden="true" className="size-4" />
-                )}
-                <span className="hidden sm:inline">
-                  {isPreview ? "Edit" : "Preview"}
-                </span>
-              </button>
             </div>
           </div>
 
@@ -623,27 +600,17 @@ function RouteComponent() {
                   Unlock with Master Password
                 </button>
               </div>
-            ) : isPreview ? (
-              <MarkdownPreview markdown={note?.content ?? ""} size="md" />
+            ) : isDecrypting ? (
+              <div className="flex min-h-[420px] items-center justify-center gap-3 text-[#665946]">
+                <Spinner className="size-5" />
+                <span>Decrypting note...</span>
+              </div>
             ) : (
-              <Textarea
-                value={note?.content ?? ""}
+              <NoteEditor
+                key={note?.id}
+                content={note?.content ?? ""}
+                editable={!isLocked}
                 onChange={handleContentChange}
-                className="min-h-[500px] w-full resize-none border-none bg-transparent p-0 font-mono text-base leading-8 text-[#2f2a22] shadow-none outline-none placeholder:text-[#9a8a70] focus-visible:border-none focus-visible:ring-0 md:text-base dark:bg-transparent"
-                style={{
-                  lineHeight: "32px",
-                  minHeight: "500px",
-                }}
-                placeholder={`# Start writing your note...
-
-Use markdown syntax:
-**bold** or __bold__
-*italic* or _italic_
-\`code\`
-
-# Header 1
-## Header 2
-### Header 3`}
               />
             )}
           </div>
