@@ -116,9 +116,6 @@ importers:
       lucide-react:
         specifier: ^1.98.0
         version: 1.98.0(@types/react@19.3.4)(react@19.3.1)
-      marked:
-        specifier: ^18.4.5
-        version: 18.4.5
       moment:
         specifier: ^2.31.0
         version: 2.31.0
@@ -3633,11 +3630,6 @@ packages:
 
   magic-string@1.5.4:
     resolution: {integrity: sha512-h3hh94s2g376Fvz58EmyQopu6y+lwzlFt16iMSfhm8WY9NMCxbBszS/n6vrFU8HwZZOc+INayL+kqTi6wcOtPw==}
-
-  marked@18.4.5:
-    resolution: {integrity: sha512-iabnNqolmUQPpe52I8bWvcPRrqf7Ytl5pxF1Yq3X0A1/+qiCQG0Oj4Pj63WwLuryY0E/Uc6hr852m0VfmKfjlA==}
-    engines: {node: '>= 20'}
-    hasBin: true
 
   miniflare@5.20261217.0:
     resolution: {integrity: sha512-wpIQvRCFL5wXPAOHD9ncCY37why2rKXOAfE2Dw1CFy0wGopnzp/NoIzyUGYDOPB+vaedLBl4p8TMIo1ZohEbmg==}
@@ -7279,8 +7271,6 @@ snapshots:
   magic-string@1.5.4:
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
-
-  marked@18.4.5: {}
 
   miniflare@5.20261217.0(@types/node@26.6.12):
     dependencies:

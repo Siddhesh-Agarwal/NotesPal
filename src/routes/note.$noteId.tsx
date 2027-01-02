@@ -132,10 +132,12 @@ function RouteComponent() {
     Note,
     "content" | "tapeColor" | "encryptedKey" | "iv"
   > | null>(null);
+  const lastDecryptedContentRef = useRef<string | null>(null);
 
   const decryptAndSetNote = useCallback(
     async (encryptedNote: Note, key: CryptoKey) => {
       setIsDecrypting(true);
+      lastDecryptedContentRef.current = null;
       try {
         if (encryptedNote.encryptedKey === null || encryptedNote.iv === null) {
           throw new Error("Cannot decrypt a note that is not encrypted");
@@ -146,6 +148,7 @@ function RouteComponent() {
           encryptedNote.iv,
           key,
         );
+        lastDecryptedContentRef.current = decryptedContent;
         setNote({ ...encryptedNote, content: decryptedContent });
       } catch (err) {
         console.error(err);
@@ -193,10 +196,12 @@ function RouteComponent() {
         if (masterKey) {
           decryptAndSetNote(data, masterKey);
         } else {
+          lastDecryptedContentRef.current = null;
           setShowPasswordDialog(true);
           setNote(data); // Set the encrypted note for now
         }
       } else {
+        lastDecryptedContentRef.current = null;
         setNote(data);
       }
     }
@@ -209,8 +214,20 @@ function RouteComponent() {
     // Don't save if note is still encrypted and we're waiting for password
     if (note.encryptedKey && !masterKey) return;
 
+    // Wait until an encrypted note has been decrypted before comparing content
+    if (
+      data.encryptedKey &&
+      masterKey &&
+      lastDecryptedContentRef.current === null
+    ) {
+      return;
+    }
+
     // Check if note actually changed
-    const hasContentChanged = note.content !== data.content;
+    const hasContentChanged =
+      data.encryptedKey && masterKey
+        ? note.content !== lastDecryptedContentRef.current
+        : note.content !== data.content;
     const hasColorChanged = note.tapeColor !== data.tapeColor;
     const isNowEncrypted = !!note.encryptedKey;
     const wasEncrypted = !!data.encryptedKey;
@@ -237,7 +254,7 @@ function RouteComponent() {
         iv: note.iv,
       };
 
-      if (masterKey && (hasContentChanged || !wasEncrypted)) {
+      if (masterKey && note.encryptedKey) {
         // Encrypt content before sending to server
         const { encryptedContent, encryptedKey, iv } =
           await createEncryptedNote({

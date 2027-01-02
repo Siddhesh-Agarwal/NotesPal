@@ -211,7 +211,7 @@ function LandingPage() {
                   className="size-7 text-[#a97712] dark:text-[#f2c14e]"
                 />
                 <h3 className="mt-5 font-serif text-3xl font-bold">
-                  Markdown on ruled paper.
+                  Rich text on ruled paper.
                 </h3>
                 <p
                   className={cn(
@@ -219,8 +219,8 @@ function LandingPage() {
                     mutedText,
                   )}
                 >
-                  Write in simple markdown, then preview it on a familiar note
-                  card.
+                  Style your notes with headings, lists, links, and more on a
+                  familiar ruled page.
                 </p>
               </motion.article>
 
@@ -324,7 +324,7 @@ function LandingPage() {
                     {[
                       "Unlimited notes",
                       "Encrypted notes with a master password",
-                      "Markdown editor and preview",
+                      "Rich text editor with formatting",
                       "Sync across devices",
                     ].map((item) => (
                       <li key={item} className="flex items-start gap-3">

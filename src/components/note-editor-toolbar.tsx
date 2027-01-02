@@ -21,7 +21,7 @@ import {
   Undo2Icon,
   UnlinkIcon,
 } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { normalizeLinkUrl } from "@/lib/note-content";
 import { cn } from "@/lib/utils";
 import {
@@ -102,6 +102,7 @@ export function NoteEditorToolbar({ editor }: NoteEditorToolbarProps) {
   const [linkOpen, setLinkOpen] = useState(false);
   const [linkValue, setLinkValue] = useState("");
   const [linkError, setLinkError] = useState<string | null>(null);
+  const focusEditorOnPopoverCloseRef = useRef(false);
 
   const state = useEditorState({
     editor,
@@ -147,11 +148,13 @@ export function NoteEditorToolbar({ editor }: NoteEditorToolbarProps) {
       return;
     }
     editor.chain().focus().extendMarkRange("link").setLink({ href }).run();
+    focusEditorOnPopoverCloseRef.current = true;
     setLinkOpen(false);
   }
 
   function handleRemoveLink() {
     editor.chain().focus().extendMarkRange("link").unsetLink().run();
+    focusEditorOnPopoverCloseRef.current = true;
     setLinkOpen(false);
   }
 
@@ -194,7 +197,14 @@ export function NoteEditorToolbar({ editor }: NoteEditorToolbarProps) {
             <ChevronDownIcon aria-hidden="true" className="size-3.5" />
           </button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className={menuContentClass}>
+        <DropdownMenuContent
+          align="start"
+          className={menuContentClass}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            editor.commands.focus();
+          }}
+        >
           {blockOptions.map((option) => {
             const Icon = option.Icon;
             return (
@@ -313,7 +323,16 @@ export function NoteEditorToolbar({ editor }: NoteEditorToolbarProps) {
             <Link2Icon aria-hidden="true" className="size-4" />
           </button>
         </PopoverTrigger>
-        <PopoverContent align="end" className={popoverClass}>
+        <PopoverContent
+          align="end"
+          className={popoverClass}
+          onCloseAutoFocus={(event) => {
+            if (!focusEditorOnPopoverCloseRef.current) return;
+            focusEditorOnPopoverCloseRef.current = false;
+            event.preventDefault();
+            editor.commands.focus();
+          }}
+        >
           <form
             className="space-y-3"
             onSubmit={(event) => {
