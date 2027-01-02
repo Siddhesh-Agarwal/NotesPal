@@ -9,6 +9,7 @@ import {
   LockIcon,
   PaletteIcon,
   ShieldCheckIcon,
+  StickyNote,
   UnlockIcon,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -17,17 +18,10 @@ import { toast } from "sonner";
 import z from "zod";
 import MarkdownPreview from "@/components/markdown-preview";
 import NotFoundPage from "@/components/page/not-found";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import {
-  ButtonGroup,
-  ButtonGroupSeparator,
-} from "@/components/ui/button-group";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -56,6 +50,7 @@ import {
   decryptNote,
   deriveMasterKey,
 } from "@/lib/encrypt";
+import { cn } from "@/lib/utils";
 import type { Note } from "@/types";
 
 export const Route = createFileRoute("/note/$noteId")({
@@ -67,6 +62,18 @@ const formSchema = z.object({
 });
 
 type FormValues = z.infer<typeof formSchema>;
+
+const mutedText = "text-[#665946] dark:text-[#c9baa0]";
+const errorText = "text-sm text-[#b42318] dark:text-[#fca5a5]";
+
+const primaryButtonClass =
+  "inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[#2f2a22] px-4 text-sm font-semibold text-[#fff8e7] shadow-[0_3px_0_#c9a43c] transition-all hover:-translate-y-0.5 hover:bg-[#3d362c] active:translate-y-0.5 active:shadow-none disabled:pointer-events-none disabled:opacity-60 dark:bg-[#f2c14e] dark:text-[#231f18] dark:shadow-[0_3px_0_#8f6f1f] dark:hover:bg-[#f7ce6a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4931a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fff8e7] dark:focus-visible:ring-[#f2c14e] dark:focus-visible:ring-offset-[#17140f]";
+
+const outlineButtonClass =
+  "inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#d9c8a6] bg-[#fffdf7] px-3.5 text-sm font-medium text-[#2f2a22] shadow-none transition-colors hover:bg-[#f7efd8] disabled:pointer-events-none disabled:opacity-50 dark:border-[#3a3124] dark:bg-[#201c15] dark:text-[#f6ecd6] dark:hover:bg-[#262017] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4931a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fff8e7] dark:focus-visible:ring-[#f2c14e] dark:focus-visible:ring-offset-[#17140f]";
+
+const inputClass =
+  "h-11 rounded-xl border-[#d9c8a6] bg-white px-4 text-base text-[#2f2a22] placeholder:text-[#9a8a70] focus-visible:border-[#b88615] focus-visible:ring-[#f2c14e]/40 dark:border-[#4a3f2d] dark:bg-[#17140f] dark:text-[#f6ecd6] dark:placeholder:text-[#9a8a70] dark:focus-visible:border-[#f2c14e]";
 
 function RouteComponent() {
   const { noteId } = Route.useParams();
@@ -272,6 +279,12 @@ function RouteComponent() {
     };
   }, [updateNote]);
 
+  useEffect(() => {
+    if (!isSessionPending && !session) {
+      navigate({ to: "/auth/sign-in" });
+    }
+  }, [isSessionPending, session, navigate]);
+
   function handleContentChange(e: React.ChangeEvent<HTMLTextAreaElement>) {
     setNote((prev) => (prev ? { ...prev, content: e.target.value } : null));
   }
@@ -305,17 +318,16 @@ function RouteComponent() {
 
   if (isSessionPending || noteStatus === "pending" || isUserPending) {
     return (
-      <div className="bg-background flex justify-center items-center h-screen">
-        <div className="flex flex-col gap-2 text-foreground items-center">
-          <Spinner />
-          <span className="text-xl">Loading...</span>
+      <div className="grid min-h-dvh place-items-center bg-[#fff8e7] px-6 dark:bg-[#17140f]">
+        <div className={cn("flex items-center gap-3", mutedText)}>
+          <Spinner className="size-5" />
+          <span>Opening note...</span>
         </div>
       </div>
     );
   }
 
   if (!session) {
-    navigate({ to: "/auth/sign-in" });
     return null;
   }
 
@@ -325,15 +337,27 @@ function RouteComponent() {
 
   if (noteStatus === "error") {
     return (
-      <div className="bg-background flex justify-center items-center h-screen">
-        <div className="flex flex-col gap-2 text-foreground items-center">
-          <Alert variant="destructive" className="mb-4">
-            <AlertCircleIcon className="h-4 w-4" />
-            <AlertTitle>Error</AlertTitle>
-            <AlertDescription>{noteError.message}</AlertDescription>
-          </Alert>
-          <Link to="/notes">
-            <Button variant="outline">Back to Notes</Button>
+      <div className="grid min-h-dvh place-items-center bg-[#fff8e7] px-6 dark:bg-[#17140f]">
+        <div
+          role="alert"
+          className="w-full max-w-md rounded-2xl border border-[#f0c2bd] bg-[#fef3f2] p-6 dark:border-[#5c2b26] dark:bg-[#2a1917]"
+        >
+          <div className="flex items-start gap-3">
+            <AlertCircleIcon
+              aria-hidden="true"
+              className="mt-0.5 size-5 shrink-0 text-[#b42318] dark:text-[#fca5a5]"
+            />
+            <div>
+              <p className="font-serif text-2xl font-bold text-[#912018] dark:text-[#fca5a5]">
+                Cannot load note
+              </p>
+              <p className="mt-1 text-sm text-[#912018] dark:text-[#fca5a5]">
+                {noteError?.message ?? "Something went wrong."}
+              </p>
+            </div>
+          </div>
+          <Link to="/notes" className={cn(outlineButtonClass, "mt-5 w-full")}>
+            Back to notes
           </Link>
         </div>
       </div>
@@ -344,186 +368,287 @@ function RouteComponent() {
   const isLocked = isEncrypted && !masterKey;
 
   return (
-    <div className="min-h-screen bg-background p-8">
-      <div className="max-w-4xl mx-auto">
-        <Dialog open={showPasswordDialog} onOpenChange={setShowPasswordDialog}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Enter Master Password</DialogTitle>
-              <DialogDescription>
-                Your master password is required to encrypt or decrypt this
-                note. It is never sent to our servers.
-              </DialogDescription>
-            </DialogHeader>
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)}>
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Master Password</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="password"
-                          placeholder="Your secret passphrase"
-                          {...field}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <Button type="submit" className="gap-2">
-                  <UnlockIcon />
-                  Unlock
-                </Button>
-              </form>
-            </Form>
-            <DialogFooter></DialogFooter>
-          </DialogContent>
-        </Dialog>
-
-        {saveError && (
-          <Alert variant="destructive" className="mb-4">
-            <AlertCircleIcon className="h-4 w-4" />
-            <AlertTitle>Save Failed</AlertTitle>
-            <AlertDescription>{saveError.message}</AlertDescription>
-          </Alert>
-        )}
-
-        <div className="flex justify-between items-center mb-6">
-          <Link to="/notes">
-            <Button variant={"ghost"}>
-              <ArrowLeftIcon size={20} />
-            </Button>
+    <div className="flex min-h-dvh flex-col bg-[#fff8e7] text-[#2f2a22] selection:bg-[#f2c14e] selection:text-[#231f18] dark:bg-[#17140f] dark:text-[#f6ecd6]">
+      <header className="border-b border-[#e6d7b8]/80 dark:border-[#332c20]">
+        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-6">
+          <Link
+            to="/"
+            className="flex items-center gap-2 font-serif text-2xl font-bold tracking-tight"
+          >
+            <StickyNote
+              aria-hidden="true"
+              strokeWidth={1.75}
+              className="size-6 -rotate-6 text-[#c4931a] dark:text-[#f2c14e]"
+            />
+            NotesPal
           </Link>
-          <div className="flex gap-2 items-center">
-            {isSaving && (
-              <span className="text-sm text-muted-foreground flex items-center gap-2">
-                <Spinner className="w-4 h-4" />
-                Saving...
-              </span>
-            )}
-            <div className="relative">
-              <ButtonGroup>
-                <Button
-                  onClick={toggleEncryption}
-                  variant={isEncrypted ? "default" : "outline"}
-                  className="w-12"
-                  title={
-                    isEncrypted ? "Encryption Enabled" : "Enable Encryption"
-                  }
+          <Link
+            to="/notes"
+            className="inline-flex items-center gap-2 text-sm font-medium text-[#5e5240] transition-colors hover:text-[#2f2a22] dark:text-[#c9baa0] dark:hover:text-[#f6ecd6]"
+          >
+            <ArrowLeftIcon
+              aria-hidden="true"
+              strokeWidth={1.75}
+              className="size-4"
+            />
+            Back to notes
+          </Link>
+        </div>
+      </header>
+
+      <main className="relative flex flex-1 flex-col">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(#d8c8a6_1px,transparent_1px)] opacity-50 [background-size:22px_22px] dark:bg-[radial-gradient(#3a3124_1px,transparent_1px)]"
+        />
+
+        <div className="relative mx-auto w-full max-w-4xl px-6 py-8 md:py-10">
+          <Dialog
+            open={showPasswordDialog}
+            onOpenChange={setShowPasswordDialog}
+          >
+            <DialogContent className="rounded-2xl border border-[#e0d1b0] bg-[#fffdf7] text-[#2f2a22] shadow-[0_24px_60px_rgba(35,25,10,0.25)] dark:border-[#3a3124] dark:bg-[#201c15] dark:text-[#f6ecd6] sm:max-w-md">
+              <DialogHeader>
+                <DialogTitle className="font-serif text-2xl font-bold">
+                  Enter Master Password
+                </DialogTitle>
+                <DialogDescription
+                  className={cn("text-base leading-relaxed", mutedText)}
                 >
-                  {isEncrypted ? (
-                    <ShieldCheckIcon size={18} className="text-green-400" />
-                  ) : (
-                    <LockIcon size={18} />
-                  )}
-                </Button>
-                <ButtonGroupSeparator />
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      className="w-36"
+                  Your master password is required to encrypt or decrypt this
+                  note. It is never sent to our servers.
+                </DialogDescription>
+              </DialogHeader>
+              <Form {...form}>
+                <form
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="space-y-4"
+                >
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-[#2f2a22] dark:text-[#f6ecd6]">
+                          Master Password
+                        </FormLabel>
+                        <FormControl>
+                          <Input
+                            {...field}
+                            type="password"
+                            placeholder="Your secret passphrase"
+                            autoComplete="current-password"
+                            className={inputClass}
+                          />
+                        </FormControl>
+                        <FormMessage className={errorText} />
+                      </FormItem>
+                    )}
+                  />
+                  <button
+                    type="submit"
+                    disabled={isDecrypting || form.formState.isSubmitting}
+                    className={cn(primaryButtonClass, "w-full")}
+                  >
+                    {isDecrypting ? (
+                      <Spinner className="size-4" />
+                    ) : (
+                      <UnlockIcon aria-hidden="true" className="size-4" />
+                    )}
+                    {isDecrypting ? "Unlocking..." : "Unlock"}
+                  </button>
+                </form>
+              </Form>
+            </DialogContent>
+          </Dialog>
+
+          {saveError && (
+            <div
+              role="alert"
+              className="mb-4 flex items-start gap-3 rounded-2xl border border-[#f0c2bd] bg-[#fef3f2] px-4 py-3 dark:border-[#5c2b26] dark:bg-[#2a1917]"
+            >
+              <AlertCircleIcon
+                aria-hidden="true"
+                className="mt-0.5 size-5 shrink-0 text-[#b42318] dark:text-[#fca5a5]"
+              />
+              <div>
+                <p className="font-semibold text-[#912018] dark:text-[#fca5a5]">
+                  Save Failed
+                </p>
+                <p className="text-sm text-[#912018] dark:text-[#fca5a5]">
+                  {saveError.message}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              {isSaving && (
+                <span
+                  className={cn("flex items-center gap-2 text-sm", mutedText)}
+                >
+                  <Spinner className="size-4" />
+                  Saving...
+                </span>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleEncryption}
+                aria-pressed={isEncrypted}
+                aria-label={
+                  isEncrypted
+                    ? "Disable encryption for this note"
+                    : "Enable encryption for this note"
+                }
+                title={isEncrypted ? "Encryption Enabled" : "Enable Encryption"}
+                className={cn(
+                  "inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4931a] focus-visible:ring-offset-2 focus-visible:ring-offset-[#fff8e7] dark:focus-visible:ring-[#f2c14e] dark:focus-visible:ring-offset-[#17140f]",
+                  isEncrypted
+                    ? "border-[#2f2a22] bg-[#2f2a22] text-[#fff8e7] hover:bg-[#3d362c] dark:border-[#f2c14e] dark:bg-[#f2c14e] dark:text-[#231f18] dark:hover:bg-[#f7ce6a]"
+                    : "border-[#d9c8a6] bg-[#fffdf7] text-[#2f2a22] hover:bg-[#f7efd8] dark:border-[#3a3124] dark:bg-[#201c15] dark:text-[#f6ecd6] dark:hover:bg-[#262017]",
+                )}
+              >
+                {isEncrypted ? (
+                  <ShieldCheckIcon aria-hidden="true" className="size-4" />
+                ) : (
+                  <LockIcon aria-hidden="true" className="size-4" />
+                )}
+                <span className="hidden sm:inline">
+                  {isEncrypted ? "Encrypted" : "Encrypt"}
+                </span>
+              </button>
+
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    disabled={isLocked}
+                    aria-label="Choose tape color"
+                    className={outlineButtonClass}
+                  >
+                    <PaletteIcon aria-hidden="true" className="size-4" />
+                    <span className="hidden sm:inline">Tape color</span>
+                    <span
+                      aria-hidden="true"
+                      className="size-3 rounded-full border border-black/15"
                       style={{ backgroundColor: note?.tapeColor }}
-                      disabled={isLocked}
-                    >
-                      <PaletteIcon size={18} />
-                      Tape Color
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="bg-background">
-                    <div className="grid grid-cols-4 gap-2">
-                      {TAPE_COLORS.map((color) => (
-                        <Button
-                          key={color.value}
-                          onClick={() => handleColorChange(color.value)}
-                          size={"icon-lg"}
-                          style={{ backgroundColor: color.value }}
-                          title={color.name}
-                        />
-                      ))}
-                    </div>
-                  </PopoverContent>
-                </Popover>
-                <ButtonGroupSeparator />
-                <Button
-                  onClick={() => setIsPreview((val) => !val)}
-                  className="w-36"
-                  style={{ backgroundColor: note?.tapeColor }}
-                  disabled={isLocked}
+                    />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="end"
+                  className="w-auto rounded-xl border border-[#e0d1b0] bg-[#fffdf7] p-3 shadow-[0_18px_40px_rgba(78,58,20,0.16)] dark:border-[#3a3124] dark:bg-[#201c15]"
                 >
-                  {isPreview ? (
-                    <>
-                      <EyeOffIcon size={18} />
-                      Edit
-                    </>
-                  ) : (
-                    <>
-                      <EyeIcon size={18} />
-                      Preview
-                    </>
-                  )}
-                </Button>
-              </ButtonGroup>
+                  <div className="grid grid-cols-4 gap-2">
+                    {TAPE_COLORS.map((color) => (
+                      <button
+                        key={color.value}
+                        type="button"
+                        onClick={() => handleColorChange(color.value)}
+                        title={color.name}
+                        aria-label={`${color.name} tape`}
+                        className={cn(
+                          "size-9 rounded-lg border-2 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4931a] dark:focus-visible:ring-[#f2c14e]",
+                          note?.tapeColor === color.value
+                            ? "border-[#2f2a22] dark:border-[#f2c14e]"
+                            : "border-black/10",
+                        )}
+                        style={{ backgroundColor: color.value }}
+                      />
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
+
+              <button
+                type="button"
+                onClick={() => setIsPreview((val) => !val)}
+                disabled={isLocked}
+                aria-label={
+                  isPreview ? "Switch to edit mode" : "Switch to preview mode"
+                }
+                className={cn(primaryButtonClass, "px-3.5")}
+              >
+                {isPreview ? (
+                  <EyeOffIcon aria-hidden="true" className="size-4" />
+                ) : (
+                  <EyeIcon aria-hidden="true" className="size-4" />
+                )}
+                <span className="hidden sm:inline">
+                  {isPreview ? "Edit" : "Preview"}
+                </span>
+              </button>
             </div>
           </div>
-        </div>
 
-        <div
-          className="bg-white rounded-sm shadow-2xl p-8 relative font-serif min-h-150"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(transparent, transparent 31px, #e5e7eb 31px, #e5e7eb 32px)",
-          }}
-        >
           <div
-            className="absolute top-0 left-16 w-24 h-12 opacity-70 -translate-y-3"
-            style={{ backgroundColor: note?.tapeColor }}
-          />
-          <div
-            className="absolute top-0 left-0 w-3 h-full opacity-30"
-            style={{ backgroundColor: note?.tapeColor }}
-          />
-
-          {isLocked ? (
-            <div className="flex flex-col items-center justify-center h-full pt-20 text-muted-foreground">
-              <LockIcon size={48} className="mb-4" />
-              <p className="text-xl font-sans">This note is encrypted.</p>
-              <Button
-                onClick={() => setShowPasswordDialog(true)}
-                variant="link"
-                className="mt-2 text-primary"
-              >
-                Unlock with Master Password
-              </Button>
-            </div>
-          ) : isPreview ? (
-            <MarkdownPreview markdown={note?.content ?? ""} size="md" />
-          ) : (
-            <Textarea
-              value={note?.content ?? ""}
-              onChange={handleContentChange}
-              className="w-full h-full bg-transparent border-none outline-none focus-visible:ring-0 focus-visible:border-none focus:ring-0 shadow-none resize-none text-foreground font-mono"
-              style={{
-                lineHeight: "32px",
-                minHeight: "500px",
-              }}
-              placeholder="# Start writing your note...
-
-  Use markdown syntax:
-  **bold** or __bold__
-  *italic* or _italic_
-  `code`
-
-  # Header 1
-  ## Header 2
-  ### Header 3"
+            className="relative min-h-[70vh] rounded-xl border border-[#ddcfb2] bg-[#fffdf7] px-5 pb-8 pt-8 font-serif text-[#2f2a22] shadow-[0_18px_50px_rgba(78,58,20,0.12)] sm:px-8 sm:pt-10 dark:shadow-[0_18px_50px_rgba(0,0,0,0.35)]"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(transparent, transparent 31px, #eadfc8 31px, #eadfc8 32px)",
+            }}
+          >
+            <div
+              aria-hidden="true"
+              className="absolute -top-3 left-12 h-6 w-24 -rotate-2 opacity-80"
+              style={{ backgroundColor: note?.tapeColor }}
             />
-          )}
+            <div
+              aria-hidden="true"
+              className="absolute top-0 bottom-0 left-0 w-2.5 rounded-l-xl opacity-30"
+              style={{ backgroundColor: note?.tapeColor }}
+            />
+
+            {isLocked ? (
+              <div className="flex min-h-[420px] flex-col items-center justify-center pt-4 text-center text-[#665946]">
+                <div className="inline-flex rounded-full bg-[#f2c14e]/35 p-4">
+                  <LockIcon
+                    aria-hidden="true"
+                    strokeWidth={1.75}
+                    className="size-9 text-[#8a5f0a]"
+                  />
+                </div>
+                <p className="mt-4 font-serif text-2xl font-bold text-[#2f2a22]">
+                  This note is encrypted.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowPasswordDialog(true)}
+                  className="mt-2 cursor-pointer text-sm font-semibold text-[#7d5508] underline underline-offset-4 hover:no-underline"
+                >
+                  Unlock with Master Password
+                </button>
+              </div>
+            ) : isPreview ? (
+              <MarkdownPreview markdown={note?.content ?? ""} size="md" />
+            ) : (
+              <Textarea
+                value={note?.content ?? ""}
+                onChange={handleContentChange}
+                className="min-h-[500px] w-full resize-none border-none bg-transparent p-0 font-mono text-base leading-8 text-[#2f2a22] shadow-none outline-none placeholder:text-[#9a8a70] focus-visible:border-none focus-visible:ring-0 md:text-base dark:bg-transparent"
+                style={{
+                  lineHeight: "32px",
+                  minHeight: "500px",
+                }}
+                placeholder={`# Start writing your note...
+
+Use markdown syntax:
+**bold** or __bold__
+*italic* or _italic_
+\`code\`
+
+# Header 1
+## Header 2
+### Header 3`}
+              />
+            )}
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
