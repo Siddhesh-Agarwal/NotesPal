@@ -41,8 +41,7 @@ export const notes = sqliteTable(
       .$onUpdate(() => new Date())
       .notNull(),
   },
-  // @ts-expect-error
-  (table) => [index().on(table.userId)],
+  (table) => [index("notes_userId_idx").on(table.userId)],
 );
 
 export const noteRelations = relations(notes, ({ one }) => ({
